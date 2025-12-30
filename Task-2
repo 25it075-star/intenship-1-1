@@ -1,0 +1,136 @@
+#include <iostream>
+#include <vector>
+
+using namespace std;
+
+// Size of the Sudoku grid
+const int N = 9;
+
+// --- Function Prototypes ---
+void printGrid(int grid[N][N]);
+bool isSafe(int grid[N][N], int row, int col, int num);
+bool solveSudoku(int grid[N][N]);
+
+int main() {
+    // 0 represents empty cells
+    int grid[N][N] = {
+        {5, 3, 0, 0, 7, 0, 0, 0, 0},
+        {6, 0, 0, 1, 9, 5, 0, 0, 0},
+        {0, 9, 8, 0, 0, 0, 0, 6, 0},
+        {8, 0, 0, 0, 6, 0, 0, 0, 3},
+        {4, 0, 0, 8, 0, 3, 0, 0, 1},
+        {7, 0, 0, 0, 2, 0, 0, 0, 6},
+        {0, 6, 0, 0, 0, 0, 2, 8, 0},
+        {0, 0, 0, 4, 1, 9, 0, 0, 5},
+        {0, 0, 0, 0, 8, 0, 0, 7, 9}
+    };
+
+    cout << "--- Original Sudoku Puzzle ---" << endl;
+    printGrid(grid);
+
+    if (solveSudoku(grid)) {
+        cout << "\n--- Solved Sudoku! ---" << endl;
+        printGrid(grid);
+    } else {
+        cout << "\nNo solution exists for this puzzle." << endl;
+    }
+
+    return 0;
+}
+
+// --- Helper Function: Print the Grid ---
+void printGrid(int grid[N][N]) {
+    for (int row = 0; row < N; row++) {
+        // Print horizontal divider for 3x3 boxes
+        if (row > 0 && row % 3 == 0) {
+            cout << "---------------------" << endl;
+        }
+        for (int col = 0; col < N; col++) {
+            // Print vertical divider for 3x3 boxes
+            if (col > 0 && col % 3 == 0) {
+                cout << "| ";
+            }
+            cout << grid[row][col] << " ";
+        }
+        cout << endl;
+    }
+}
+
+// --- Helper Function: Check Validity ---
+// Returns true if assigning 'num' to grid[row][col] is valid
+bool isSafe(int grid[N][N], int row, int col, int num) {
+    
+    // 1. Check Row: Ensure 'num' isn't already in this row
+    for (int x = 0; x < N; x++) {
+        if (grid[row][x] == num) {
+            return false;
+        }
+    }
+
+    // 2. Check Column: Ensure 'num' isn't already in this column
+    for (int x = 0; x < N; x++) {
+        if (grid[x][col] == num) {
+            return false;
+        }
+    }
+
+    // 3. Check 3x3 Subgrid
+    // Calculate the top-left corner of the 3x3 box
+    int startRow = row - row % 3;
+    int startCol = col - col % 3;
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (grid[i + startRow][j + startCol] == num) {
+                return false;
+            }
+        }
+    }
+
+    return true; // No violations found
+}
+
+// --- Main Algorithm: Backtracking Solver ---
+bool solveSudoku(int grid[N][N]) {
+    int row, col;
+    bool isEmpty = false;
+
+    // Step 1: Find an empty cell (represented by 0)
+    for (row = 0; row < N; row++) {
+        for (col = 0; col < N; col++) {
+            if (grid[row][col] == 0) {
+                isEmpty = true;
+                break;
+            }
+        }
+        if (isEmpty) break;
+    }
+
+    // If no empty cell is left, we are done!
+    if (!isEmpty) {
+        return true; 
+    }
+
+    // Step 2: Try numbers 1 through 9
+    for (int num = 1; num <= 9; num++) {
+        
+        // Check if it's safe to place 'num' at grid[row][col]
+        if (isSafe(grid, row, col, num)) {
+            
+            // Assign the number tentatively
+            grid[row][col] = num;
+
+            // Step 3: Recursively try to solve the rest of the grid
+            if (solveSudoku(grid)) {
+                return true; // Success!
+            }
+
+            // Step 4: Backtrack (Undo)
+            // If the recursive call failed, this number was wrong. Reset to 0.
+            grid[row][col] = 0;
+        }
+    }
+
+    // If numbers 1-9 all fail, trigger backtracking
+    return false;
+}
